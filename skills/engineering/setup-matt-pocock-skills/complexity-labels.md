@@ -63,16 +63,16 @@ It is rare by construction. If more than a handful of open issues carry it, the 
 
 ## Dispatching
 
-Each level names a model **family**, not a version. The alias resolves to the newest model in that family, so a new release moves dispatch along with no edit here. Edit this table only to move a level to a different family. Pin a full model id only when a version has to be held, such as during an eval comparison or while working around a regression, and unpin it after.
+Each level names a model **family**, not a version, so a new release in that family moves dispatch along with no edit here. Where a harness resolves family aliases (such as Claude Code's `opus`), pass the alias; otherwise pick the newest release in that family. Edit this table only to move a level to a different family. Pin a full model id only when a version has to be held, such as during an eval comparison or while working around a regression, and unpin it after.
 
-| Label                      | Model family  | Alias    |
-| -------------------------- | ------------- | -------- |
-| `intelligence: ultra-high` | Claude Fable  | `fable`  |
-| `intelligence: high`       | Claude Opus   | `opus`   |
-| `intelligence: medium`     | Claude Sonnet | `sonnet` |
-| `intelligence: low`        | Claude Haiku  | `haiku`  |
+| Label                      | Tier     | Claude            | Gemini   |
+| -------------------------- | -------- | ----------------- | -------- |
+| `intelligence: ultra-high` | Frontier | Fable (`fable`)   | Carbon   |
+| `intelligence: high`       | Flagship | Opus (`opus`)     | Neon     |
+| `intelligence: medium`     | Balanced | Sonnet (`sonnet`) | Neon     |
+| `intelligence: low`        | Light    | Haiku (`haiku`)   | Hydrogen |
 
-The labels are deliberately abstract, so even a family swap costs one doc edit instead of a relabel of the whole backlog.
+The labels are deliberately abstract, so even a family swap or provider switch costs one doc edit instead of a relabel of the whole backlog.
 
 | Label               | Effort   |
 | ------------------- | -------- |
