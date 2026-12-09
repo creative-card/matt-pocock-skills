@@ -12,7 +12,7 @@ The goal is the entire spec implemented on a single **integration branch**, with
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
 
-Start every subagent with a fresh context window.
+Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window.
 
 Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
 
@@ -43,7 +43,7 @@ The run is **autonomous**: the user expects to come back to a finished integrati
 
 8. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
 
-9. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work. Either way, report the integration branch, every answer the proxy marked as a guess, and any ticket still waiting on the user.
+9. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it, and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work. Either way, report the integration branch, every answer the proxy marked as a guess, and any ticket still waiting on the user.
 
 10. Clean up all **implementer subagent** worktrees.
 
