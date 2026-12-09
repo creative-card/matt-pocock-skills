@@ -35,7 +35,7 @@ It starts each section with the recommended answer, and skips any question its e
 | **Issue tracker** | the one matching your `git remote` | always, because this is the one real choice |
 | **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is installed |
 | **Complexity labels** | your frontier model for `high`, your mid model for `medium`, your light model for `low` | only if `triage` or `to-tickets` is installed |
-| **Domain docs** | single-context: one `GLOSSARY.md` plus `docs/adr/` at the root | only if it spots monorepo signals, and then it offers a multi-context `GLOSSARY-MAP.md` |
+| **Domain docs** | single-context: one `GLOSSARY.md` plus `docs/adr/` at the root | only if it finds several bounded contexts, and then it offers a multi-context `GLOSSARY-MAP.md` |
 
 The complexity labels are two axes, `intelligence` and `reasoning`, that [triage](https://aihero.dev/skills-triage) and [to-tickets](https://aihero.dev/skills-to-tickets) put on every `ready-for-agent` issue. Besides the models, setup fills in the **anchors** for `intelligence: high` from this repo: the rules your `CLAUDE.md` says nothing enforces, and the areas where a wrong answer fails silently. The template's generic placeholders would make every issue look like it might qualify, which makes the label useless.
 
