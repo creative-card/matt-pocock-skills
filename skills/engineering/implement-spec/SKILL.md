@@ -37,7 +37,7 @@ The run is **autonomous**: the user expects to come back to a finished integrati
 
    Dispatch it at the model and effort its ticket's complexity pair maps to (see **Dispatching within the budget**).
 
-6. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
+6. Once an **implementer subagent** completes, gate its branch with a **spec check**: a fresh subagent that reads only the ticket, the spec sections it cites, and the branch's diff against the integration branch, and lists every requirement the diff skips or **weakens** (an *enforce* or *fail* downgraded to a warning, a "drop-in" contract widened, a guardrail made optional). Send the findings back to the same implementer to fix, or record each one that is a deliberate decision on the ticket. Then merge the branch to the integration branch with a **merger subagent**.
 
 7. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
@@ -52,7 +52,7 @@ The run is **autonomous**: the user expects to come back to a finished integrati
 Every subagent spends the user's subscription. Spend it where the work needs it:
 
 - **Implementers** run at the model and effort their ticket's complexity pair maps to in the complexity label config's dispatch table. A ticket without a pair (one created mid-run, or one the proxy just grilled) gets a pair derived against that config before dispatch, `medium` / `medium` when unsure. With no config at all, judge the same two axes yourself: how much capability the change needs, and how much has to be worked out.
-- **Other subagents** take the smallest model that does the job: the merger at `intelligence: low` unless the merge conflicts, exploration at `medium` / `medium`, the review-fix implementer at the highest pair among the tickets its findings touch, and the proxy at `intelligence: high`, since its wrong answers fail silently.
+- **Other subagents** take the smallest model that does the job: the merger at `intelligence: low` unless the merge conflicts, the spec check at its ticket's intelligence with `reasoning: low`, exploration at `medium` / `medium`, the review-fix implementer at the highest pair among the tickets its findings touch, and the proxy at `intelligence: high`, since its wrong answers fail silently.
 - **A ticket that fails at its level** is retried once, one level up on the axis that failed it.
 - **Concurrency** is capped by the budget as well as the frontier. When the harness reports a usage limit, stop dispatching, let running subagents finish, and resume after the reset rather than downgrading models to squeeze more in.
 
