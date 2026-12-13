@@ -1,6 +1,6 @@
 ## What it does
 
-`setup-matt-pocock-skills` answers four questions about one repo: where issues live, what the triage labels are called, which model each complexity level dispatches to, and where the domain docs sit. It records the answers as markdown files under `docs/agents/`.
+`setup-matt-pocock-skills` answers five questions about one repo: where issues live, what the triage labels are called, which model each complexity level dispatches to, where the domain docs sit, and, in a repo with a user interface, what briefs a design pass. It records the answers as markdown files under `docs/agents/`.
 
 Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
@@ -22,6 +22,8 @@ It writes into the repo you run it in:
 | `domain.md` | `docs/agents/` |
 | `triage-labels.md` | `docs/agents/`, only when the `triage` skill is installed |
 | `complexity-labels.md` | `docs/agents/`, only when `triage` or `to-tickets` is installed |
+| `ui-change.md` | `docs/agents/`, only when the repo has a user interface |
+| `ui-change-gate.yml` | `.github/workflows/`, on GitHub, only when the repo has a user interface |
 | An `## Agent skills` block | whichever of `CLAUDE.md` or `AGENTS.md` already exists |
 
 You commit all of it as markdown. There is no user-level or global mode. The config lives in the repo, so every repo gets its own copy.
