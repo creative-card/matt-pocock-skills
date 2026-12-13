@@ -38,6 +38,8 @@ Five **state** roles:
 
 For a PR, the same states read against the attached code: `ready-for-agent` means a brief is attached and an agent should take the next step on the diff; `ready-for-human` means it's ready for a human to merge.
 
+`needs-design-validation` sits outside the states: a UI design waits on a human's approval, and only a human removes it.
+
 Every triaged issue should carry exactly one category role and one state role. If state roles conflict, flag it and ask the maintainer before doing anything else.
 
 These are canonical role names. The actual label strings used in the issue tracker may differ. The mapping should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
@@ -80,7 +82,7 @@ When the maintainer instead asks what's ready for agents to pick up, list the `r
 
 1. **Gather context.** Read the full issue or PR (body, comments, labels, author, dates; for a PR, the diff too). Parse any prior triage notes so you don't re-ask resolved questions. Explore the codebase using the project's domain glossary, respecting ADRs in the area. Run two checks against the codebase: (a) **redundancy**: search for an existing implementation of the requested behavior by domain concept (not just the request's wording), and report where you looked. If found, it's an already-implemented `wontfix` (step 5). (b) **prior rejection**: read `.out-of-scope/*.md` and surface any that resembles this request.
 
-2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the request (including whether it's already implemented). If you're recommending `ready-for-agent`, include the complexity pair and a one-line justification for each axis, drawn from what step 1 found in the codebase rather than from the issue's own wording: a reporter's "quick fix" lands in the RLS layer often enough. Wait for direction.
+2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the request (including whether it's already implemented). If the issue builds or reshapes a user interface, judge it against the `ui-change` threshold (call the Skill tool with "ui-change" for it): for a crossing issue with no approved design, the brief says the agent's first step is the gate, where it stops for a human's approval. If you're recommending `ready-for-agent`, include the complexity pair and a one-line justification for each axis, drawn from what step 1 found in the codebase rather than from the issue's own wording: a reporter's "quick fix" lands in the RLS layer often enough. Wait for direction.
 
 3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For a PR, confirm the diff does what it claims: check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal). A confirmed verification makes a much stronger agent brief.
 

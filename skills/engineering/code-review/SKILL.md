@@ -69,7 +69,8 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 - Both diff commands and the commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong; (d) if the diff builds or reshapes a user interface past the `ui-change` threshold, whether the ticket or PR links a human's approval or waiver, and whether the build departs from the approved artifact. A crossing change with neither approval nor waiver is a hard finding. Quote the spec line for each finding. Under 400 words."
+- The `ui-change` threshold, when the diff touches UI files: call the Skill tool with "ui-change" and paste its § 1 into the prompt.
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 

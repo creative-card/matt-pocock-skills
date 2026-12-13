@@ -30,6 +30,10 @@ Use this template for writing the PR body:
 **Blast Radius:** <one-word description>
 
 <optional: potential ramifications of merge>
+
+## Design
+
+<only when the diff builds or reshapes a user interface; see below>
 ```
 
 ## Sections
@@ -168,3 +172,13 @@ Execution-based evidence is A-tier. Test results, console output. Show the exact
 Describe whether it's a one-way or two-way door. You can walk back through two-way doors, but not one-way doors. A PR that is cheap to roll back is lower risk. Changes that involve destructive actions or hard-to-reverse decisions are one-way doors.
 
 The blast radius is the potential impact or scope of the changes introduced by this PR. Consider all possibilities. Examples are layout shift, breakages for consumers, mobile responsiveness, etc.
+
+### Design
+
+Include it only when the diff builds or reshapes a user interface. Write one of three forms:
+
+- **Approved:** the approved artifact's link and who approved it, the design pass's conclusion in two or three lines (what was chosen over what), and the end-to-end result per project with counts and the spec that drives the surface.
+- **Waived:** who waived the gate, and the end-to-end result.
+- **Does not cross:** `Design: does not cross, because <reason>`, naming why neither `ui-change` trigger fired.
+
+A repo's CI may fail a PR that adds a UI surface without this section.

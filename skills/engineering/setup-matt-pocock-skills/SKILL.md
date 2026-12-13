@@ -1,6 +1,6 @@
 ---
 name: setup-matt-pocock-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage and complexity label vocabularies, and domain doc layout. Run once before first use of the other engineering skills."
+description: "Configure this repo for the engineering skills: set up its issue tracker, triage and complexity label vocabularies, domain doc layout, and UI change gate. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 
@@ -12,6 +12,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 - **Triage labels**: the strings used for the five canonical triage roles
 - **Complexity labels**: the `intelligence` and `reasoning` strings, and which model each level dispatches to
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
+- **UI changes**: where the design system, tokens and end-to-end command live, the `needs-design-validation` label, and the CI job that holds the design gate
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -29,12 +30,13 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Are the `triage` and `to-tickets` skills installed? (a skill folder alongside this one, or the name in your available skills.) This decides whether Section B runs at all, and which half of it applies.
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
+- A user interface: a web or mobile app, its routes and components, a design-system or style guide doc, a token file (CSS custom properties, a theme block, a Tailwind config), and an end-to-end suite (Playwright, Cypress). This decides whether Section D runs.
 
 ### 2. Present findings and ask
 
 Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when neither `triage` nor `to-tickets` is installed, Section C when there's only one bounded context).
+Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when neither `triage` nor `to-tickets` is installed, Section C when there's only one bounded context, Section D when the repo has no user interface).
 
 **Section A: Issue tracker.**
 
@@ -72,12 +74,18 @@ Write the seed template, then replace two things in it before showing the draft:
 
 Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found several bounded contexts. Then confirm which layout they want.
 
+**Section D: UI changes.** Skip it when the repo has no user interface. Otherwise the gate applies, with no opt-out: the `ui-change` skill runs in every repo with a UI. Fill the seed template from what exploration found, and ask only for what it couldn't settle:
+
+> Which doc should brief every design pass, and which file holds the tokens? (recommended: the ones exploration found)
+
+When the repo has no design-system doc, record "none yet" and recommend writing one from the token source before the next UI change; until then, the existing screens are the brief. Fill the worked-examples table with two or three real changes from the repo's history, at least one that crosses and one that doesn't. Write the surface pattern for the CI job as an extended regex, in single quotes so YAML keeps its backslashes, matching the files that add a surface (route files, page components, composite components), from where the repo keeps them.
+
 ### 3. Confirm and edit
 
 Show the user a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md` (only when `triage` is installed), and `docs/agents/complexity-labels.md` (only when `triage` or `to-tickets` is installed)
+- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md` (only when `triage` is installed), `docs/agents/complexity-labels.md` (only when `triage` or `to-tickets` is installed), and `docs/agents/ui-change.md` with its CI job (only when Section D ran)
 
 Let them edit before writing.
 
@@ -113,13 +121,17 @@ The block:
 ### Domain docs
 
 [one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
+
+### UI changes
+
+Every change that builds or reshapes a UI surface goes through the `ui-change` skill's design gate. See `docs/agents/ui-change.md`.
 ```
 
 On GitLab, end the `### Issue tracker` summary with: "Write merge request (MR) descriptions with the `pr` skill."
 
-Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and B1 ran. Include the `### Complexity labels` sub-block, and write `docs/agents/complexity-labels.md`, only when B2 ran. Omit each sub-block and its file together.
+Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and B1 ran. Include the `### Complexity labels` sub-block, and write `docs/agents/complexity-labels.md`, only when B2 ran. Include the `### UI changes` sub-block, and write `docs/agents/ui-change.md`, only when Section D ran. Omit each sub-block and its file together.
 
-When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`).
+When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`). When Section D ran on GitHub or GitLab, create `needs-design-validation` too, whatever Section B did: the label is the same string in every repo. On GitHub, also write the CI job from [ui-change-gate.yml](./ui-change-gate.yml) to `.github/workflows/ui-change-gate.yml`, with the surface pattern filled in. When Section D ran, create the orphan `design-artifacts` branch if it doesn't exist (`git switch --orphan`, a README with the viewing command, push) and add the scratch folder to `.gitignore`.
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
@@ -129,6 +141,7 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [triage-labels.md](./triage-labels.md): triage state label mapping (only if `triage` is installed)
 - [complexity-labels.md](./complexity-labels.md): the two complexity axes, their anchors, and the dispatch table (only if `triage` or `to-tickets` is installed)
 - [domain.md](./domain.md): domain doc consumer rules + layout
+- [ui-change.md](./ui-change.md): the UI change gate's per-repo config (only if Section D ran)
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 

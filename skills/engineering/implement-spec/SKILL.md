@@ -32,6 +32,7 @@ The run is **autonomous**: the user expects to come back to a finished integrati
 
 5. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
+   - calls the Skill tool with `ui-change` before writing UI code, when the ticket builds or reshapes a user interface;
    - calls the Skill tool with `tdd` to build the ticket;
    - merges the integration branch tip into its own branch before reporting done
 
@@ -43,7 +44,7 @@ The run is **autonomous**: the user expects to come back to a finished integrati
 
 8. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
 
-9. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it, and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work. Either way, report the integration branch, every answer the proxy marked as a guess, and any ticket still waiting on the user.
+9. While a design awaits approval, leave any draft PR in draft and every ticket that builds the surface open. Otherwise, if a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it, and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work. Either way, report the integration branch, every answer the proxy marked as a guess, and any ticket still waiting on the user, with every design awaiting approval listed first, each with its artifact's link.
 
 10. Clean up all **implementer subagent** worktrees.
 
@@ -75,5 +76,6 @@ A **critical decision** is one whose wrong answer is expensive to undo or reache
 - security, auth, or permissions
 - it contradicts an ADR, the spec, or a decision the user has recorded
 - it changes the plan: a ticket's scope grows or shrinks materially, or a ticket turns out to be unnecessary
+- a UI design that crosses the `ui-change` threshold with no human approval: only the user approves it, never the proxy, so the handover goes to the user with the artifact's link
 
 Everything else, decide yourself and record the decision and its reason on the ticket, so the user can audit it after the run. For a critical decision, hold only the tickets that depend on it, keep the rest of the frontier moving, and bring the user the question, the options, and your recommendation. Batch questions that arrive close together into one message.

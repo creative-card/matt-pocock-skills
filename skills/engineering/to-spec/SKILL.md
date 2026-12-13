@@ -56,6 +56,10 @@ Do NOT include specific file paths or code snippets. They may end up being outda
 
 Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
+## UI Surfaces
+
+Omit when the spec changes no user interface. Otherwise list each surface the spec builds or reshapes, whether it crosses the `ui-change` threshold and which trigger fired, and the states it has to show (loading, empty, error, permission-denied, populated). A crossing surface needs a human-approved design before it is built; name the approved artifact here, or say it is still to be designed.
+
 ## Testing Decisions
 
 A list of testing decisions that were made. Include:
