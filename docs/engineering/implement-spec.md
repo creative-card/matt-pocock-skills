@@ -36,12 +36,12 @@ Implementers talk to the orchestrator through [context pointers](https://www.aih
 
 ## Running unattended
 
-The run is **autonomous**. You should come back to a finished integration branch, not a queue of questions, so the orchestrator makes three kinds of call on its own:
+The run is **autonomous**. You should come back to a finished integration branch, not a queue of questions, so it asks you one thing before it starts (whether to grill `ready-for-human` tickets through a proxy or with you) and then makes three kinds of call on its own:
 
 | Situation | What the orchestrator does |
 | --- | --- |
 | Choosing a model for a subagent | Dispatches each implementer at the model and effort its ticket's complexity pair maps to, and the helpers (merger, explorer) at the smallest model that does the job. When the subscription hits a usage limit it waits for the reset instead of downgrading. |
-| A `ready-for-human` ticket that needs a judgement call | Grills it against a **proxy**: a subagent that answers as you would, from your memory files, the wiki, the ADRs and the glossary. The ticket gets an agent brief and joins the frontier. |
+| A `ready-for-human` ticket that needs a judgement call | If you chose a **proxy**, grills it against one: a subagent that answers as you would, from your memory files, the wiki, the ADRs and the glossary. Otherwise it grills the ticket with you before any implementer starts. Either way the ticket gets an agent brief and joins the frontier. |
 | A `ready-for-human` ticket that needs your hands (credentials, a dashboard, manual testing) | Leaves it for you and names it in the final report. |
 | A **critical decision**: hard to reverse, outward-facing, security-sensitive, against a recorded decision, or changing the plan | Holds only the tickets that depend on it, keeps the rest moving, and asks you with options and a recommendation. |
 
@@ -89,7 +89,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
 - The run ends on one branch with every ticket resolved, and a PR only if your tracker wanted one.
 - Implementers run at different models and efforts, matching their tickets' complexity pairs, rather than all at the most expensive one.
-- You hear from the run only about critical decisions, and the final report lists the proxy's guesses for you to check.
+- You hear from the run only about critical decisions, and the final report lists any proxy guesses for you to check.
 
 ## Where it fits
 
