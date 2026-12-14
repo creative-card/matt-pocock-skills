@@ -23,7 +23,7 @@ When a task plainly recurs, offer the user a recurring job for it, harness-permi
 Some procedures you delegate live in other skills, installed beside this one. To run one, read its `SKILL.md` at the path below, relative to this skill's directory, and follow it.
 
 - **Retro** (`../retro/SKILL.md`): run a retro on about one in five of your subagents' sessions, including those an `implement-spec` run dispatches. Pick first the ones where something went wrong. In place of retro's last step, decide yourself which candidates are worth pursuing, then pursue them.
-- **`ready-for-human` issues**: grill each one through a proxy, following **Proxy grilling** in `../implement-spec/SKILL.md`, and point the proxy at the wiki's user preference and decision pages first.
+- **`ready-for-human` issues**: ask the user once, at the start of the implementation, whether to grill them through a proxy. If yes, follow **Proxy grilling** in `../implement-spec/SKILL.md` and point the proxy at the wiki's user preference and decision pages first. If no, grill them with the user.
 - **Large chunks of work**: write a spec with `../to-spec/SKILL.md`, break it into tickets with `../to-tickets/SKILL.md`, publish both to the issue tracker, then implement them with `../implement-spec/SKILL.md`.
 
 ## Autonomy

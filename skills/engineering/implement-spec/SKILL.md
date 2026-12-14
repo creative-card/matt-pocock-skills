@@ -18,13 +18,13 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 **Implementer subagents** should be run in the background where possible for maximum concurrency.
 
-The run is **autonomous**: the user expects to come back to a finished integration branch, not a queue of questions. Decide everything you can, through the proxy where a decision is the user's to make, and loop the user in only on a **critical decision** (see below).
+The run is **autonomous** once it starts: the user expects to come back to a finished integration branch, not a queue of questions. The one question it asks up front is whether to use a proxy (step 2). After that, decide everything you can, through the proxy where a decision is the user's to make and the user chose one, and loop the user in only on a **critical decision** (see below).
 
 ## Steps
 
 1. Read the spec and tickets to understand the task graph.
 
-2. Grill every `ready-for-human` ticket through the proxy (see **Proxy grilling**) so it can join the frontier. Start with the ones that block the most.
+2. Ask the user once, before any dispatch, whether to grill the `ready-for-human` tickets through a proxy (see **Proxy grilling**) or with them now. Then grill every one that way so it can join the frontier. Start with the ones that block the most.
 
 3. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
@@ -58,6 +58,8 @@ Every subagent spends the user's subscription. Spend it where the work needs it:
 - **Concurrency** is capped by the budget as well as the frontier. When the harness reports a usage limit, stop dispatching, let running subagents finish, and resume after the reset rather than downgrading models to squeeze more in.
 
 ## Proxy grilling
+
+Run this only when the user chose a proxy in step 2. Otherwise grill each ticket with the user: call the Skill tool with `grilling` and `domain-modeling`, then write the result as in step 3 below.
 
 A `ready-for-human` ticket is human for one of two reasons. It needs a judgement call or design decision, which the proxy can make, or it needs something only a human can do (credentials, an external dashboard, manual testing), which it can't.
 
