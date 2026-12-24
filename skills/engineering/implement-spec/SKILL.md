@@ -63,7 +63,7 @@ Run this only when the user chose a proxy in step 2. Otherwise grill each ticket
 
 A `ready-for-human` ticket is human for one of two reasons. It needs a judgement call or design decision, which the proxy can make, or it needs something only a human can do (credentials, an external dashboard, manual testing), which it can't.
 
-1. Start a **proxy subagent** whose job is to answer as the user would. Point it at everything that records how the user decides: the user's memory files, any wiki the user or a `chief-of-staff` session keeps, the repo's ADRs, glossary and agent instructions, the spec, and a short note of the user's stances you've seen in this session. It cites the source behind each answer, marks an answer with no source as a **guess**, and answers **escalate** for a critical decision.
+1. Start a **proxy subagent** whose job is to answer as the user would. Point it at everything that records how the user decides: the user's memory files, any wiki the user or an `ea` session keeps, the repo's ADRs, glossary and agent instructions, the spec, and a short note of the user's stances you've seen in this session. It cites the source behind each answer, marks an answer with no source as a **guess**, and answers **escalate** for a critical decision.
 2. Grill the ticket against the proxy: call the Skill tool with `grilling` and `domain-modeling`, and put each question to the proxy instead of the user. Resume the same proxy across questions where the harness allows.
 3. Write the result as an agent brief on the ticket (`../triage/AGENT-BRIEF.md` has the format), listing the proxy's guesses, then derive its complexity pair and move it to `ready-for-agent`.
 
