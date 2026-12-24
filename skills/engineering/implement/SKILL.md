@@ -17,3 +17,5 @@ Run typechecking regularly, single test files regularly, and the full test suite
 Once done, commit your work to the current branch.
 
 Then call the Skill tool with "code-review" to review all commits made in this session. Commit any fixes on top.
+
+While an owner decision from that review is open, keep any PR in draft and name the decision first in your report. Only a human answers it.

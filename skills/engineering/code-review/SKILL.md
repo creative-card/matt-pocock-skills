@@ -1,14 +1,16 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along four axes: Standards (does the code follow this repo's documented coding standards?), Spec (does the code match what the originating issue/spec asked for?), Security (who can now reach or do what?) and Privacy (what happens to personal data?). Runs the four reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Two-axis review of the changes since a fixed point the user supplies:
+Four-axis review of the changes since a fixed point the user supplies:
 
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating issue / spec?
+- **Security**: does the change let someone reach, do or learn something they should not?
+- **Privacy**: does the change treat personal data the way people were told it would be?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+The axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
@@ -20,7 +22,7 @@ Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside four parallel sub-agents.
 
 ### 2. Identify the spec source
 
@@ -55,9 +57,15 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Identify the security and privacy sources
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+Read `docs/agents/security-privacy.md`. It names the documents each axis reads, the published privacy documents, the owners, what CI already checks and what is already decided.
+
+If it doesn't exist, the axes still run. Search the repo for what it would have named: security and data protection policies, a privacy policy, a retention table, a vendor list, ADRs and the CI checks. Mention once, after the reports, that `/setup-matt-pocock-skills` writes the file.
+
+### 5. Spawn the four sub-agents in parallel
+
+Issue the four sub-agent calls together, in the foreground, and aggregate the reports they return.
 
 **Standards sub-agent prompt** should include:
 
@@ -72,19 +80,48 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong; (d) if the diff builds or reshapes a user interface past the `ui-change` threshold, whether the ticket or PR links a human's approval or waiver, and whether the build departs from the approved artifact. A crossing change with neither approval nor waiver is a hard finding. Quote the spec line for each finding."
 - The `ui-change` threshold, when the diff touches UI files: call the Skill tool with "ui-change" and paste its § 1 into the prompt.
 
+**Security sub-agent prompt** and **Privacy sub-agent prompt** should each include:
+
+- Both diff commands and the commit list.
+- The full text of [FINDINGS.md](FINDINGS.md), then of the axis's own checklist: [SECURITY.md](SECURITY.md) or [PRIVACY.md](PRIVACY.md). Paste them; the sub-agent has no other access to them.
+- The path of the config file and of the documents from step 4 for that axis, with the published privacy documents in both prompts.
+- Any owner's approval already recorded on the PR, quoted.
+- The brief: "Review this change on the <Security | Privacy> axis only. Trace each thing it touches through the repo, beyond the changed lines, and put every line of the checklist to it. Report in the format given, with each finding marked as a defect or an owner decision."
+
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
-### 5. Aggregate
+### 6. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+Present the four reports under `## Standards`, `## Spec`, `## Security` and `## Privacy` headings, in that order, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why four axes_). A problem two axes both found stays in both.
+
+Drop a Security or Privacy finding that has no "who does what, and what they get or whose data is affected" sentence.
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
-## Why two axes
+If the config says the report is posted and a PR is open, post it as a comment on the PR.
 
-A change can pass one axis and fail the other:
+### 7. Act on the Security and Privacy findings
+
+This step is for an agent that owns the change or its merge. If you were only asked for a review, stop at the report.
+
+- **Defect** → fix it, with the smallest change that closes it. Add the guard it proposes when it fits this change, and otherwise name it in your report. Leaving one unfixed is itself an owner decision.
+- **Owner decision, and the acceptance criteria still hold with the way out** → take the way out, and say so in the PR or the conversation. With no ticket, what the user asked for stands in for the criteria. Check the way out against [FINDINGS.md](FINDINGS.md) first: a feature gate or a split PR is not one.
+- **Any other owner decision** → it is **open**, and the change waits:
+  1. If a published privacy document would stop being true, update it in the same PR, so the owner approves exact words. If it lives outside the repo, put the new wording in the question.
+  2. Comment the question on the PR, addressed to its owner: who is affected and how, the way out and what it would give up, and your recommendation.
+  3. Apply `needs-owner-decision` and keep the PR in draft. Where the config has the privacy owner approve by reviewing the PR, request that review instead of applying the label, because a draft does not request it by itself.
+
+The owner answers by commenting and removing the label, or by approving the PR where the config says so. The PR can leave draft once every owner decision is answered. Only a human removes the label; an agent never does, even after an approval.
+
+With no config file, no named owner or no PR, put the question to the user in the conversation and wait for the answer before the change merges. If a PR is opened before then, it opens as a draft. A subagent reports the question to the agent that dispatched it.
+
+## Why four axes
+
+A change can pass one axis and fail another:
 
 - Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
 - Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
+- Code that is clean and does what was asked, but whose permission rule lets in the wrong people → **Standards and Spec pass, Security fail.**
+- Code nobody can attack that keeps a copy of personal data no deletion reaches → **Security pass, Privacy fail.**
 
-Reporting them separately stops one axis from masking the other.
+Reporting them separately stops one axis from masking another.

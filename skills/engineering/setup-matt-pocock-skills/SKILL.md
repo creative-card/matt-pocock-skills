@@ -1,6 +1,6 @@
 ---
 name: setup-matt-pocock-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage and complexity label vocabularies, domain doc layout, and UI change gate. Run once before first use of the other engineering skills."
+description: "Configure this repo for the engineering skills: set up its issue tracker, triage and complexity label vocabularies, domain doc layout, UI change gate, and security and privacy review. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 
@@ -13,6 +13,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 - **Complexity labels**: the `intelligence` and `reasoning` strings, and which model each level dispatches to
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
 - **UI changes**: where the design system, tokens and end-to-end command live, the `needs-design-validation` label, and the CI job that holds the design gate
+- **Security and privacy review**: which documents those `code-review` axes read, who owns each kind of decision, and the `needs-owner-decision` label
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -31,6 +32,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - Are the `triage` and `to-tickets` skills installed? (a skill folder alongside this one, or the name in your available skills.) This decides whether Section B runs at all, and which half of it applies.
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 - A user interface: a web or mobile app, its routes and components, a design-system or style guide doc, a token file (CSS custom properties, a theme block, a Tailwind config), and an end-to-end suite (Playwright, Cypress). This decides whether Section D runs.
+- What the repo says about security and personal data: a security policy, a permission model, a privacy policy, a retention table, a vendor or subprocessor list, related ADRs, `CODEOWNERS`, the CI checks that guard any of it, and any required check that fails on a label.
 
 ### 2. Present findings and ask
 
@@ -80,12 +82,20 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 
 When the repo has no design-system doc, record "none yet" and recommend writing one from the token source before the next UI change; until then, the existing screens are the brief. Fill the worked-examples table with two or three real changes from the repo's history, at least one that crosses and one that doesn't. Write the surface pattern for the CI job as an extended regex, in single quotes so YAML keeps its backslashes, matching the files that add a surface (route files, page components, composite components), from where the repo keeps them.
 
+**Section E: Security and privacy review.** Runs in every repo, because `code-review` always runs both axes. Fill the seed template from what exploration found, and ask only for what it couldn't settle:
+
+> Who decides when a change is correct but carries a security or privacy risk someone has to own? (recommended: **you**, for both)
+
+The security owner decides about access, sign-in and protections. The privacy owner decides when a published privacy document would stop being true. The user can name one person for both, or nobody: record "not named", and those decisions go to the user in the conversation.
+
+Have the privacy owner approve by reviewing the PR only when `CODEOWNERS` assigns them every published privacy document and the branch rules require that review. Otherwise they use the label. Write "none yet" for a kind of document the repo doesn't have, so the axes fall back on their checklists. If no required check fails on `needs-owner-decision`, say so in the file and recommend adding one.
+
 ### 3. Confirm and edit
 
 Show the user a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md` (only when `triage` is installed), `docs/agents/complexity-labels.md` (only when `triage` or `to-tickets` is installed), and `docs/agents/ui-change.md` with its CI job (only when Section D ran)
+- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md` (only when `triage` is installed), `docs/agents/complexity-labels.md` (only when `triage` or `to-tickets` is installed), `docs/agents/security-privacy.md`, and `docs/agents/ui-change.md` with its CI job (only when Section D ran)
 
 Let them edit before writing.
 
@@ -125,13 +135,17 @@ The block:
 ### UI changes
 
 Every change that builds or reshapes a UI surface goes through the `ui-change` skill's design gate. See `docs/agents/ui-change.md`.
+
+### Security and privacy review
+
+[one-line summary: who the security and privacy owners are]. See `docs/agents/security-privacy.md`.
 ```
 
 On GitLab, end the `### Issue tracker` summary with: "Write merge request (MR) descriptions with the `pr` skill."
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and B1 ran. Include the `### Complexity labels` sub-block, and write `docs/agents/complexity-labels.md`, only when B2 ran. Include the `### UI changes` sub-block, and write `docs/agents/ui-change.md`, only when Section D ran. Omit each sub-block and its file together.
 
-When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`). When Section D ran on GitHub or GitLab, create `needs-design-validation` too, whatever Section B did: the label is the same string in every repo. On GitHub, also write the CI job from [ui-change-gate.yml](./ui-change-gate.yml) to `.github/workflows/ui-change-gate.yml`, with the surface pattern filled in. When Section D ran, create the orphan `design-artifacts` branch if it doesn't exist (`git switch --orphan`, a README with the viewing command, push) and add the scratch folder to `.gitignore`.
+When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`). When Section D ran on GitHub or GitLab, create `needs-design-validation` too, whatever Section B did: the label is the same string in every repo. On GitHub or GitLab, always create `needs-owner-decision`, also the same string in every repo. When Section D ran on GitHub, also write the CI job from [ui-change-gate.yml](./ui-change-gate.yml) to `.github/workflows/ui-change-gate.yml`, with the surface pattern filled in. When Section D ran, create the orphan `design-artifacts` branch if it doesn't exist (`git switch --orphan`, a README with the viewing command, push) and add the scratch folder to `.gitignore`.
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
@@ -141,6 +155,7 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [triage-labels.md](./triage-labels.md): triage state label mapping (only if `triage` is installed)
 - [complexity-labels.md](./complexity-labels.md): the two complexity axes, their anchors, and the dispatch table (only if `triage` or `to-tickets` is installed)
 - [domain.md](./domain.md): domain doc consumer rules + layout
+- [security-privacy.md](./security-privacy.md): the documents, owners and label behind the Security and Privacy axes
 - [ui-change.md](./ui-change.md): the UI change gate's per-repo config (only if Section D ran)
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.

@@ -18,11 +18,20 @@ A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* 
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
 
+**Defect**:
+A Security or Privacy finding of `code-review` that has a right answer. The agent fixes it, however severe it is.
+_Avoid_: vulnerability, issue (an **Issue** is a unit of work)
+
+**Owner decision**:
+A Security or Privacy finding of `code-review` that is a choice someone has to own, even when the code is correct. The security owner or the privacy owner answers it, or the user when no owner is named; an agent never does. A PR waiting on one carries `needs-owner-decision`.
+_Avoid_: risk acceptance, sign-off
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
+- A Security or Privacy finding is either a **Defect** or an **Owner decision**, never both
 
 ## Flagged ambiguities
 
