@@ -42,9 +42,9 @@ The run is **autonomous** once it starts: the user expects to come back to a fin
 
 7. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-8. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**, including the way out of each **owner decision** where the acceptance criteria still hold with it, and the update to any published privacy document that would stop being true. For the owner decisions left open, comment, label and hold the PR yourself, as the skill's _Act_ step says.
+8. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**, including the way out of each **owner decision** where the acceptance criteria still hold with it, and the update to any published privacy document that would stop being true. For the owner decisions left open, hold the PR and ask the owner yourself, as the skill's _Act_ step says.
 
-9. While a design awaits approval or an owner decision is open, leave any draft PR in draft, with the code review's reports commented on it, and leave open every ticket that builds the surface or that the decision touches. Otherwise, if a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it, and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work. Either way, report the integration branch, every answer the proxy marked as a guess, and any ticket still waiting on the user, with every design awaiting approval (and its artifact's link) and every open owner decision listed first.
+9. While a design awaits approval or an owner decision is open, keep any PR in draft (put one already marked ready back in draft) and leave open every ticket that builds the surface or that the decision touches. Otherwise, if a draft PR exists, rewrite its body (keeping the closing references) and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work. The code review's reports are on the PR only if `code-review` posted them, as the repo's config decides; don't post them yourself. Either way, report the integration branch, the code review's findings when they weren't posted, every answer the proxy marked as a guess, and any ticket still waiting on the user, with every design awaiting approval (and its artifact's link) and every open owner decision listed first.
 
 10. Clean up all **implementer subagent** worktrees.
 
@@ -63,7 +63,7 @@ Run this only when the user chose a proxy in step 2. Otherwise grill each ticket
 
 A `ready-for-human` ticket is human for one of two reasons. It needs a judgement call or design decision, which the proxy can make, or it needs something only a human can do (credentials, an external dashboard, manual testing), which it can't.
 
-1. Start a **proxy subagent** whose job is to answer as the user would. Point it at everything that records how the user decides: the user's memory files, any wiki the user or an `ea` session keeps, the repo's ADRs, glossary and agent instructions, the spec, and a short note of the user's stances you've seen in this session. It cites the source behind each answer, marks an answer with no source as a **guess**, and answers **escalate** for a critical decision.
+1. Start a **proxy subagent** whose job is to answer as the user would. Point it at everything that records how the user decides: the user's memory files, any wiki the user or an `ea` session keeps, the repo's ADRs, glossary and agent instructions, the spec, and a short note of the user's stances you've seen in this session. It cites the source behind each answer, marks an answer with no source as a **guess**, and answers **escalate** for a critical decision, every **owner decision** included. A memory or a past stance never answers one; a policy, ADR or retention table that already settles the choice means there is no owner decision to answer.
 2. Grill the ticket against the proxy: call the Skill tool with `grilling` and `domain-modeling`, and put each question to the proxy instead of the user. Resume the same proxy across questions where the harness allows.
 3. Write the result as an agent brief on the ticket (`../triage/AGENT-BRIEF.md` has the format), listing the proxy's guesses, then derive its complexity pair and move it to `ready-for-agent`.
 
@@ -78,7 +78,7 @@ A **critical decision** is one whose wrong answer is expensive to undo or reache
 - security, auth, or permissions
 - it contradicts an ADR, the spec, or a decision the user has recorded
 - it changes the plan: a ticket's scope grows or shrinks materially, or a ticket turns out to be unnecessary
-- an **owner decision** the code review reports: only its owner answers it, or the user when no owner is named, never the proxy
+- an **owner decision**, whether the code review reports it or it comes up while grilling a ticket (a new audience for data, a change to sign-in, a weaker protection, a new use of personal data, how long it is kept, a published privacy document that would stop being true): only its owner answers it, or the user when no owner is named, never the proxy
 - a UI design that crosses the `ui-change` threshold with no human approval: only the user approves it, never the proxy, so the handover goes to the user with the artifact's link
 
 Everything else, decide yourself and record the decision and its reason on the ticket, so the user can audit it after the run. For a critical decision, hold only the tickets that depend on it, keep the rest of the frontier moving, and bring the user the question, the options, and your recommendation. Batch questions that arrive close together into one message.

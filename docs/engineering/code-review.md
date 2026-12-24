@@ -56,11 +56,13 @@ Each finding that survives is one of two kinds:
 | | Defect | Owner decision |
 | --- | --- | --- |
 | What it is | It has a right answer | A choice someone has to own, even though the code is correct |
-| Example | A missing tenant filter | A new public page, or keeping a kind of record for five years |
+| Example | A missing tenant filter | A new public page, or sign-ins that last longer than before |
 | Who settles it | The [agent](https://www.aihero.dev/ai-coding-dictionary/agent) fixes it | The security owner, or the privacy owner when a published privacy document would stop being true |
 | What comes with it | The smallest fix, and a guard if a test could have caught it | A **way out**: a design that reaches the same goal without needing the decision |
 
-An agent building the change takes the way out by itself when the ticket's acceptance criteria still hold. Otherwise it leaves the PR in draft, asks the question in a comment and applies `needs-owner-decision`, which only a human removes. A feature gate or a split PR does not count as a way out, because it only postpones the question. With no owner named, the question comes to you in the conversation. A choice your policies or ADRs already settle is not raised at all.
+An agent building the change takes the way out by itself when the ticket's acceptance criteria still hold. Otherwise it leaves the PR in draft, asks the question in a comment and applies `needs-owner-decision`, which only a human removes. A privacy owner who approves by reviewing the PR gets a review request instead of the label. A feature gate or a split PR does not count as a way out, because it only postpones the question. With no owner named, the question comes to you in the conversation, with no comment and no label. A choice your policies or ADRs already settle is not raised at all.
+
+The report stays in the conversation unless `docs/agents/security-privacy.md` says to post it on the PR. Keep it that way in a public repo, where a comment would publish the finding.
 
 ## Common questions
 

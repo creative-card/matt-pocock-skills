@@ -23,7 +23,7 @@ A Security or Privacy finding of `code-review` that has a right answer. The agen
 _Avoid_: vulnerability, issue (an **Issue** is a unit of work)
 
 **Owner decision**:
-A Security or Privacy finding of `code-review` that is a choice someone has to own, even when the code is correct. The security owner or the privacy owner answers it, or the user when no owner is named; an agent never does. A PR waiting on one carries `needs-owner-decision`.
+A Security or Privacy finding of `code-review` that is a choice someone has to own, even when the code is correct. The security owner or the privacy owner answers it, or the user when no owner is named; an agent never does. A PR waiting on one stays in draft. It carries `needs-owner-decision`, unless the privacy owner answers by reviewing the PR.
 _Avoid_: risk acceptance, sign-off
 
 ## Relationships

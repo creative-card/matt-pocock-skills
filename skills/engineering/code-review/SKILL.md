@@ -98,7 +98,7 @@ Drop a Security or Privacy finding that has no "who does what, and what they get
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
-If the config says the report is posted and a PR is open, post it as a comment on the PR.
+If the config says the report is posted and a PR is open, post it once, as a comment on the PR. Otherwise, or with no config, it stays in the conversation. This step is the only one that posts it: a skill that called this one does not post it again.
 
 ### 7. Act on the Security and Privacy findings
 
@@ -106,14 +106,14 @@ This step is for an agent that owns the change or its merge. If you were only as
 
 - **Defect** → fix it, with the smallest change that closes it. Add the guard it proposes when it fits this change, and otherwise name it in your report. Leaving one unfixed is itself an owner decision.
 - **Owner decision, and the acceptance criteria still hold with the way out** → take the way out, and say so in the PR or the conversation. With no ticket, what the user asked for stands in for the criteria. Check the way out against [FINDINGS.md](FINDINGS.md) first: a feature gate or a split PR is not one.
-- **Any other owner decision** → it is **open**, and the change waits:
+- **Any other owner decision** → it is **open**, and the change waits. Keep the PR in draft, and put one already marked ready back in draft. Then:
   1. If a published privacy document would stop being true, update it in the same PR, so the owner approves exact words. If it lives outside the repo, put the new wording in the question.
-  2. Comment the question on the PR, addressed to its owner: who is affected and how, the way out and what it would give up, and your recommendation.
-  3. Apply `needs-owner-decision` and keep the PR in draft. Where the config has the privacy owner approve by reviewing the PR, request that review instead of applying the label, because a draft does not request it by itself.
+  2. Comment the question on the PR, addressed to its owner: who is affected and how, the way out and what it would give up, and your recommendation. Where the config keeps the report in the conversation, the comment says only that a decision is waiting, and the question goes to the user there.
+  3. Apply `needs-owner-decision`. Where the config has the privacy owner approve by reviewing the PR, request that review instead of applying the label, because a draft does not request it by itself.
 
 The owner answers by commenting and removing the label, or by approving the PR where the config says so. The PR can leave draft once every owner decision is answered. Only a human removes the label; an agent never does, even after an approval.
 
-With no config file, no named owner or no PR, put the question to the user in the conversation and wait for the answer before the change merges. If a PR is opened before then, it opens as a draft. A subagent reports the question to the agent that dispatched it.
+**With no config file, no named owner or no PR**, put the question to the user in the conversation **instead of** steps 2 and 3: no comment, no label (it may not exist in this repo). The change waits for the answer all the same, so an open PR stays in draft or goes back to it, and a PR opened before the answer opens as a draft. A subagent reports the question to the agent that dispatched it.
 
 ## Why four axes
 

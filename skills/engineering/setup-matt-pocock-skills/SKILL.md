@@ -88,7 +88,7 @@ When the repo has no design-system doc, record "none yet" and recommend writing 
 
 The security owner decides about access, sign-in and protections. The privacy owner decides when a published privacy document would stop being true. The user can name one person for both, or nobody: record "not named", and those decisions go to the user in the conversation.
 
-Have the privacy owner approve by reviewing the PR only when `CODEOWNERS` assigns them every published privacy document and the branch rules require that review. Otherwise they use the label. Write "none yet" for a kind of document the repo doesn't have, so the axes fall back on their checklists. If no required check fails on `needs-owner-decision`, say so in the file and recommend adding one.
+Have the privacy owner approve by reviewing the PR only when `CODEOWNERS` assigns them every published privacy document and the branch rules require that review. Otherwise they use the label. Write "none yet" for a kind of document the repo doesn't have, so the axes fall back on their checklists. Set the report to "Shown in the conversation only" when the repo is public, and to "Posted as a comment on the PR" otherwise. If no required check fails on `needs-owner-decision`, say so in the file and recommend adding one.
 
 ### 3. Confirm and edit
 

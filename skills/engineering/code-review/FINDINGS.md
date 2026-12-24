@@ -8,7 +8,7 @@ Most of these bugs are invisible in the changed lines. The diff shows one end of
 
 1. **List what the change touches**: every entry point (route, page, job, webhook, command, agent tool), every permission rule, every kind of data read or written, and every place data goes out (response, log, message, file, vendor, model). Include what the diff **removes**: a deleted check, a moved line or a relaxed filter leaves no new code to look at.
 2. **Follow each one both ways.** Up, through every caller, to who can trigger it and with what input. Down, to where the value or effect ends.
-3. **Find its siblings**: every other route to the same data or action, and every other place that makes the same check. A rule that holds on one and not on another is a finding.
+3. **Find its siblings**: every other route to the same data or action, and every other place that makes the same check. Where the rules differ, one of them is probably wrong; _What counts_ says when that is this change's finding.
 4. **Find the copies**: every other place the same data is stored or derived. Whatever changes, hides or deletes the original has to reach them.
 5. **Try the states the author didn't**: the actor's access was just removed, the setting is missing, the check throws, the request arrives twice, the job runs an hour later.
 
@@ -22,10 +22,10 @@ Also drop:
 
 - **What CI already checks.** Open the check first. One that skips this path, or that this change adds an exception to, does not cover it.
 - **An attack that needs someone who already has admin access** to the thing attacked. An admin of one tenant has no admin access to another.
-- **A problem this change neither introduces, widens, relies on nor claims to fix.**
+- **A problem this change has no part in.** A sibling the diff never touches is in scope when the change makes its gap matter: it adds or tightens a rule the sibling skips, adds data the sibling also returns, copies or relies on the sibling's weak rule, or claims to fix the class of problem the sibling still has. A gap that was there before, and is no wider and no more misleading after this change, is out.
 - **General hardening advice** with no actor and no result.
 
-The repo's documents win over the checklist. Where one endorses what the checklist would flag, there is no finding.
+The repo's documents win over the checklist. Where one endorses what the checklist would flag, there is no finding. A document this same change writes or edits does not count.
 
 ## Defect or owner decision
 
@@ -43,7 +43,7 @@ A mistake that happens to touch one of the lists below is still a defect. A miss
 5. sets how long personal data is kept, or what survives a deletion, within what the published privacy documents promise;
 6. ships with a known security or privacy defect unfixed.
 
-**The privacy owner decides** when a change would make a published privacy document untrue: a new vendor, a new kind of data sent to an existing one, a kind of personal data or a use the documents do not describe, or a score about a person. If the document is right and the code strays from it by mistake, that is a defect in the code.
+**The privacy owner decides** when a change would make a published privacy document untrue: a new vendor, a new kind of data sent to an existing one, a kind of personal data or a use the documents do not describe, or a score about a person. A business label on a known person, such as their role in a deal, is not a new kind of data, and weighting a company's score by it is not a score about a person. If the document is right and the code strays from it by mistake, that is a defect in the code.
 
 **Nobody decides** when a retention table, an ADR, a policy or the owner's recorded approval already answers the question. That is no finding. Two things do not count as an answer: a ticket that asks for the behaviour, because it says what to build and not that the risk was accepted, and a document this same change writes or edits.
 

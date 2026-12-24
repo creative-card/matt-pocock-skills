@@ -5,7 +5,7 @@ Put each line to everything the change touches. **Personal data** is anything ab
 **What personal data is new**
 
 - List each new field, file, event property, prompt input and derived value that is about a person. Free-text and JSON fields hold whatever people put in them.
-- Call out sensitive kinds (health, beliefs, biometrics, finances, children) and any score, label or prediction about a person.
+- Call out sensitive kinds (health, beliefs, biometrics, finances, children) and any score or prediction about a person. A business label on a known person, such as their role in a deal, is neither, even when it weights a company's score.
 
 **Whether the use is one we described**
 

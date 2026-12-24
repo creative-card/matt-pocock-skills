@@ -27,13 +27,15 @@ One person can be both. A decision whose owner is not named goes to the user in 
 
 ## The label
 
-`needs-owner-decision` goes on a PR that waits on an owner's decision. It is the same string in every repo. Only a human removes it.
+`needs-owner-decision` goes on a PR that waits on an owner who approves by removing it (see Owners). An owner who approves by reviewing the PR gets a review request and no label. The label is the same string in every repo. Only a human removes it.
 
 **What stops the merge:** `<the required check that fails while the label is on, or "nothing automatic: the PR stays in draft">`
 
 ## The report
 
 `<"Posted as a comment on the PR", or "Shown in the conversation only">`
+
+Choose the conversation when the repo is public, so that an unfixed security finding is not published.
 
 ## What CI already checks
 

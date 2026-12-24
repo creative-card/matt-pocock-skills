@@ -30,7 +30,7 @@ Everything lands on one branch. Each implementer:
 2. builds its ticket with [tdd](https://aihero.dev/skills-tdd), red-green one slice at a time,
 3. merges the integration branch tip into its own branch before reporting done, so landing it is a fast-forward.
 
-The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. At the end it rewrites the PR body, comments the code review's reports on the PR and marks it ready. If the review leaves an **owner decision** open (a security or privacy choice someone has to own), the PR stays in draft instead. Without a PR, the run stops on the integration branch with every ticket resolved the way your tracker closes work (tickets an open owner decision touches stay open), which works fully offline against a local markdown tracker.
+The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. At the end it rewrites the PR body and marks the PR ready. The code review's reports go on the PR only when `docs/agents/security-privacy.md` says to post them; otherwise they are in the final report. If the review leaves an **owner decision** open (a security or privacy choice someone has to own), the PR stays in draft instead. Without a PR, the run stops on the integration branch with every ticket resolved the way your tracker closes work (tickets an open owner decision touches stay open), which works fully offline against a local markdown tracker.
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
@@ -44,7 +44,7 @@ The run is **autonomous**. You should come back to a finished integration branch
 | A `ready-for-human` ticket that needs a judgement call | If you chose a **proxy**, grills it against one: a subagent that answers as you would, from your memory files, the wiki, the ADRs and the glossary. Otherwise it grills the ticket with you before any implementer starts. Either way the ticket gets an agent brief and joins the frontier. |
 | A `ready-for-human` ticket that needs your hands (credentials, a dashboard, manual testing) | Leaves it for you and names it in the final report. |
 | A **critical decision**: hard to reverse, outward-facing, security-sensitive, against a recorded decision, or changing the plan | Holds only the tickets that depend on it, keeps the rest moving, and asks you with options and a recommendation. |
-| An **owner decision** from the closing review | Takes the way out when the acceptance criteria still hold. Otherwise it leaves the PR in draft for the owner, or asks you when no owner is named. The proxy never answers one. |
+| An **owner decision**, from the closing review or while grilling a ticket | Takes the way out when the acceptance criteria still hold. Otherwise it leaves the PR in draft for the owner, or asks you when no owner is named. The proxy never answers one. |
 
 Every other decision is recorded on its ticket, and the proxy's answers that had no source behind them are marked as **guesses** and listed in the final report. Read that list first: it is where the run most likely went somewhere you wouldn't have.
 

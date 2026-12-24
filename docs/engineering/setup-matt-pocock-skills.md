@@ -43,7 +43,7 @@ It starts each section with the recommended answer, and skips any question its e
 
 The complexity labels are two axes, `intelligence` and `reasoning`, that [triage](https://aihero.dev/skills-triage) and [to-tickets](https://aihero.dev/skills-to-tickets) put on every `ready-for-agent` issue. Besides the models, setup fills in the **anchors** for `intelligence: high` from this repo: the rules your `CLAUDE.md` says nothing enforces, and the areas where a wrong answer fails silently. The template's generic placeholders would make every issue look like it might qualify, which makes the label useless.
 
-The owners answer the questions `code-review` will not let an agent answer: whether a new public route is acceptable, or how long a kind of personal data is kept. Setup creates the `needs-owner-decision` label that holds a PR while one is open. You can leave an owner unnamed, and those questions then come to you in the conversation.
+The owners answer the questions `code-review` will not let an agent answer: whether a new public route is acceptable, or how long a kind of personal data is kept. Setup creates the `needs-owner-decision` label that marks a PR while one is open, except where the privacy owner answers by reviewing the PR. You can leave an owner unnamed, and those questions then come to you in the conversation.
 
 The tracker options:
 
