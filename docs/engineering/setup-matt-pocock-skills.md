@@ -1,6 +1,6 @@
 ## What it does
 
-`setup-matt-pocock-skills` answers five questions about one repo: where issues live, what the triage labels are called, which model each complexity level dispatches to, where the domain docs sit, and, in a repo with a user interface, what briefs a design pass. It records the answers as markdown files under `docs/agents/`.
+`setup-matt-pocock-skills` answers six questions about one repo: where issues live, what the triage labels are called, which model each complexity level dispatches to, where the domain docs sit, who owns security and privacy decisions, and, in a repo with a user interface, what briefs a design pass. It records the answers as markdown files under `docs/agents/`.
 
 Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
@@ -22,6 +22,7 @@ It writes into the repo you run it in:
 | `domain.md` | `docs/agents/` |
 | `triage-labels.md` | `docs/agents/`, only when the `triage` skill is installed |
 | `complexity-labels.md` | `docs/agents/`, only when `triage` or `to-tickets` is installed |
+| `security-privacy.md` | `docs/agents/` |
 | `ui-change.md` | `docs/agents/`, only when the repo has a user interface |
 | `ui-change-gate.yml` | `.github/workflows/`, on GitHub, only when the repo has a user interface |
 | An `## Agent skills` block | whichever of `CLAUDE.md` or `AGENTS.md` already exists |
@@ -30,7 +31,7 @@ You commit all of it as markdown. There is no user-level or global mode. The con
 
 ## The decisions
 
-It starts each section with the recommended answer, and skips any question its exploration already answered. Most runs need only three confirmations.
+It starts each section with the recommended answer, and skips any question its exploration already answered. Most runs need only four confirmations.
 
 | Decision | What it proposes | When it asks |
 | --- | --- | --- |
@@ -38,8 +39,11 @@ It starts each section with the recommended answer, and skips any question its e
 | **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is installed |
 | **Complexity labels** | your frontier model for `ultra-high`, your flagship model for `high`, your balanced model for `medium`, your light model for `low` | only if `triage` or `to-tickets` is installed |
 | **Domain docs** | single-context: one `GLOSSARY.md` plus `docs/adr/` at the root | only if it finds several bounded contexts, and then it offers a multi-context `GLOSSARY-MAP.md` |
+| **Security and privacy owners** | you, for both, plus the policies and privacy documents it found | always, because [code-review](https://aihero.dev/skills-code-review) runs both axes in every repo |
 
 The complexity labels are two axes, `intelligence` and `reasoning`, that [triage](https://aihero.dev/skills-triage) and [to-tickets](https://aihero.dev/skills-to-tickets) put on every `ready-for-agent` issue. Besides the models, setup fills in the **anchors** for `intelligence: high` from this repo: the rules your `CLAUDE.md` says nothing enforces, and the areas where a wrong answer fails silently. The template's generic placeholders would make every issue look like it might qualify, which makes the label useless.
+
+The owners answer the questions `code-review` will not let an agent answer: whether a new public route is acceptable, or how long a kind of personal data is kept. Setup creates the `needs-owner-decision` label that marks a PR while one is open, except where the privacy owner answers by reviewing the PR. You can leave an owner unnamed, and those questions then come to you in the conversation.
 
 The tracker options:
 
@@ -77,7 +81,7 @@ It doesn't. `docs/agents/triage-labels.md` is a *mapping*: it tells `/triage` wh
 
 **Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
 
-No. It configures three things: tracker, labels, doc layout. Users have asked to make it the place for per-user preferences. The answer is that skills stay opinionated and take no per-user config. Preferences belong in your `CLAUDE.md` as plain instructions, which every skill already reads.
+No. It configures facts about the repo: tracker, labels, doc layout, design sources, owners. Users have asked to make it the place for per-user preferences. The answer is that skills stay opinionated and take no per-user config. Preferences belong in your `CLAUDE.md` as plain instructions, which every skill already reads.
 
 **I switched models. Do I have to relabel my backlog?**
 
@@ -93,11 +97,12 @@ One long-standing complaint says yes, in these words: *"having a skill to set up
 
 ## It's working if
 
-- `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed and `complexity-labels.md` if `triage` or `to-tickets` is.
+- `docs/agents/issue-tracker.md`, `docs/agents/domain.md` and `docs/agents/security-privacy.md` exist, plus `triage-labels.md` if `triage` is installed and `complexity-labels.md` if `triage` or `to-tickets` is.
 - The `intelligence: high` anchors in `complexity-labels.md` name real areas of this repo, not the template's placeholders.
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
 - The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
 - Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
+- `needs-owner-decision` exists in your tracker, on GitHub or GitLab.
 - Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.
 
 ## Where it fits
